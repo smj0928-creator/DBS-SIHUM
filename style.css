@@ -96,6 +96,20 @@ button{touch-action:manipulation}
 .short-form input{min-width:0;flex:1;font:inherit;color:var(--text);background:var(--surface);border:1.5px solid var(--line);border-radius:11px;padding:12px 14px}
 .short-form input:focus{outline:2px solid var(--primary);outline-offset:1px}
 .short-form input::placeholder{color:var(--muted)}
+/* Refined short-answer input */
+.shortform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:22px 0 8px}
+.shortform input{width:100%;min-width:0;min-height:58px;padding:15px 17px;border:1.5px solid var(--line);border-radius:13px;background:#0b1322;color:var(--text);font:inherit;font-size:16px;letter-spacing:.01em;transition:border-color .16s,box-shadow .16s,background .16s}
+.shortform input::placeholder{color:var(--muted);opacity:.85}
+.shortform input:hover:not(:disabled){border-color:#52678f}
+.shortform input:focus{outline:none;border-color:var(--primary);background:#0e192c;box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 17%,transparent)}
+.shortform input:disabled{opacity:.75;cursor:default}
+.shortform .btn{min-width:124px;min-height:58px;padding:13px 18px;border-radius:13px}
+.short-hint{grid-column:1/-1;margin:0 2px;color:var(--muted);font-size:12px;line-height:1.5}
+@media(max-width:520px){
+  .shortform{grid-template-columns:1fr;gap:10px;margin-top:18px}
+  .shortform input{min-height:56px;font-size:16px}
+  .shortform .btn{width:100%;min-height:54px}
+}
 #feedback{border-left:4px solid var(--good);border-radius:10px;background:var(--good-bg);padding:15px 17px;margin:16px 0;white-space:pre-wrap}
 #feedback.wrong{border-left-color:var(--bad);background:var(--bad-bg)}
 #feedback-title{font-size:16px}
