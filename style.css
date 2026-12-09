@@ -66,6 +66,30 @@ button{touch-action:manipulation}
 .answer-index{color:var(--primary);font-weight:850;flex:none}
 .answer-btn.correct{border-color:var(--good);background:var(--good-bg)}
 .answer-btn.wrong{border-color:var(--bad);background:var(--bad-bg)}
+/* Improved multiple-choice and OX answer cards */
+.answer-list{display:grid;gap:12px;margin:0 0 18px}
+.answer-list .answer{position:relative;display:flex;align-items:center;width:100%;min-height:64px;padding:16px 18px;border:1.5px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--surface) 94%,var(--primary));color:var(--text);font:inherit;font-size:16px;font-weight:600;line-height:1.5;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;transition:border-color .16s,background .16s,box-shadow .16s,transform .16s}
+.answer-list .answer:hover:not(:disabled){border-color:var(--primary);background:color-mix(in srgb,var(--primary) 9%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 12%,transparent)}
+.answer-list .answer:active:not(:disabled){transform:scale(.99)}
+.answer-list .answer:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 55%,transparent);outline-offset:3px}
+.answer-list .answer:disabled{cursor:default;opacity:1}
+.answer-list .answer.correct{border-color:var(--good);background:var(--good-bg);color:var(--good);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--good) 22%,transparent)}
+.answer-list .answer.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 18%,transparent)}
+.mc-grid{grid-template-columns:1fr}
+.mc-grid .mc-option{gap:14px;min-height:66px}
+.mc-grid .mc-option::first-letter{color:var(--primary)}
+.ox-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ox-grid .ox-option{justify-content:center;min-height:112px;padding:20px;font-size:clamp(34px,6vw,44px);font-weight:900;text-align:center;border-radius:16px}
+.ox-grid .ox-option:first-child{color:var(--good)}
+.ox-grid .ox-option:last-child{color:var(--bad)}
+.ox-grid .ox-option:first-child:hover:not(:disabled){border-color:var(--good);background:var(--good-bg)}
+.ox-grid .ox-option:last-child:hover:not(:disabled){border-color:var(--bad);background:var(--bad-bg)}
+@media(max-width:520px){
+  .answer-list{gap:10px}
+  .answer-list .answer{min-height:62px;padding:15px 14px;font-size:15px;border-radius:13px}
+  .ox-grid{gap:10px}
+  .ox-grid .ox-option{min-height:100px;font-size:36px}
+}
 .ox-grid{grid-template-columns:1fr 1fr}
 .ox-grid .answer-btn{justify-content:center;font-size:32px;font-weight:850;padding:18px}
 .short-form{display:flex;gap:8px;margin-bottom:16px}
