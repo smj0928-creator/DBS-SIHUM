@@ -1,0 +1,28 @@
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id), data=window.QUIZ_DATA;
+const labels={ox:"OX 문제",mc:"객관식 문제",fill:"빈부분 채우기",short:"단답형 주관식",code:"간단한 코딩 채우기",output:"코딩 결과"};
+const state={items:[],index:0,correct:0,wrong:[],answered:false,mode:"all"};
+const screens=[$("start"),$("quiz"),$("result")];
+const shuffle=a=>{const x=a.slice();for(let i=x.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x};
+const source=()=>data.sets[0].questions;
+const selected=()=>document.querySelector('input[name="mode"]:checked').value;
+const typeName=t=>labels[t]||t;
+const norm=s=>String(s??"").toLowerCase().replace(/[​-‍﻿]/g,"").replace(/\s+/g,"").replace(/[\`"'‘’“”.,:;!?()[\]{}]/g,"");
+function matches(input,answer){let a=String(answer),c=[a];let p=a.match(/\((?:또는|or)?\s*([^)]*)\)/i);if(p)c.push(p[1]);c.push(a.replace(/\s*\([^)]*\)/g,""));a.split(/또는|\bor\b|\//i).forEach(v=>c.push(v));return c.some(v=>norm(v)===norm(input))}
+function show(screen){screens.forEach(s=>s.classList.toggle("active",s===screen));scrollTo({top:0,behavior:"smooth"})}
+function renderCounts(){let qs=source();["all","ox","mc","fill","short","code","output"].forEach(t=>{let n=t==="all"?qs.length:qs.filter(q=>q[2]===t).length;$("n-"+t).textContent=n+"문항"});$("begin").disabled=!qs.length}
+function start(items){state.items=items.map(q=>q.slice());state.index=0;state.correct=0;state.wrong=[];state.answered=false;show($("quiz"));render()}
+function render(){let q=state.items[state.index];state.answered=false;$("progress").textContent=(state.index+1)+" / "+state.items.length;$("score").textContent="정답 "+state.correct;$("bar").style.width=(state.index/state.items.length*100)+"%";$("type").textContent=typeName(q[2]);$("source").textContent=q[7]||"";$("question").textContent=q[3];$("answers").replaceChildren();$("feedback").hidden=true;$("feedback").className="";$("next").hidden=true;
+if(q[2]==="mc"){let choices=q[4].map((v,i)=>({v,ok:i===q[5]}));choices=shuffle(choices);q._choices=choices;let wrap=document.createElement("div");wrap.className="answer-list";choices.forEach((c,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=["①","②","③","④","⑤","⑥","⑦","⑧"][i]+" "+c.v;b.onclick=()=>answer(i);wrap.append(b)});$("answers").append(wrap)}
+else if(q[2]==="ox"){let wrap=document.createElement("div");wrap.className="answer-list";["O","X"].forEach((v,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=v;b.onclick=()=>answer(i);wrap.append(b)});$("answers").append(wrap)}
+else{let f=document.createElement("form");f.className="shortform";let inp=document.createElement("input");inp.placeholder="정답을 입력하세요";inp.autocomplete="off";let b=document.createElement("button");b.className="btn primary";b.textContent="정답 확인";f.onsubmit=e=>{e.preventDefault();if(inp.value.trim())answer(inp.value)};f.append(inp,b);$("answers").append(f);inp.focus()}}
+function answer(v){if(state.answered)return;let q=state.items[state.index],ok=false,chosen="";if(q[2]==="mc"){let c=q._choices[Number(v)];if(!c)return;ok=c.ok;chosen=c.v}else if(q[2]==="ox"){ok=(Number(v)===0)===(q[5]===true);chosen=Number(v)===0?"O":"X"}else{chosen=String(v).trim();ok=matches(chosen,q[5])}state.answered=true;if(ok)state.correct++;else state.wrong.push({q,chosen});if(q[2]==="mc"||q[2]==="ox"){$("answers").querySelectorAll("button").forEach((b,i)=>{b.disabled=true;let correct=q[2]==="mc"?q._choices[i].ok:(i===0)===(q[5]===true);if(correct)b.classList.add("correct");if(i===Number(v)&&!ok)b.classList.add("wrong")})}else $("answers").querySelectorAll("input,button").forEach(x=>x.disabled=true);$("feedback").hidden=false;$("feedback").classList.toggle("wrong",!ok);$("feedback-title").textContent=ok?"정답입니다":"오답입니다";$("correct").textContent="정답: "+q[5];$("explanation").textContent="해설: "+q[6];$("citation").textContent="출처: "+q[7];$("next").hidden=false;$("next").textContent=state.index===state.items.length-1?"결과 보기":"다음 문제";$("score").textContent="정답 "+state.correct}
+function results(){let total=state.items.length;$("result-score").textContent=state.correct+" / "+total;$("result-rate").textContent="정답률 "+Math.round(state.correct/total*100)+"%";$("wrong-list").replaceChildren();state.wrong.forEach(({q,chosen})=>{let li=document.createElement("li"),p=document.createElement("p"),a=document.createElement("p"),e=document.createElement("p");p.textContent=q[3];a.className=e.className="wrong-answer";a.textContent="내 답: "+chosen+" · 정답: "+q[5];e.textContent="해설: "+q[6];li.append(p,a,e);$("wrong-list").append(li)});$("retry").disabled=!state.wrong.length;$("retry").textContent=state.wrong.length?"오답 "+state.wrong.length+"문제 다시 풀기":"틀린 문제가 없습니다";show($("result"))}
+$("begin").onclick=()=>{let m=selected(),qs=source().filter(q=>m==="all"||q[2]===m);start($("shuffle").checked?shuffle(qs):qs)};
+$("next").onclick=()=>{if(!state.answered)return;if(++state.index<state.items.length)render();else results()};
+$("back").onclick=()=>show($("start"));$("restart").onclick=()=>show($("start"));$("retry").onclick=()=>{if(state.wrong.length)start(state.wrong.map(x=>x.q))};
+document.addEventListener("keydown",e=>{if(!$("quiz").classList.contains("active"))return;if(e.key==="Enter"&&state.answered){$("next").click();return}if(state.answered)return;let q=state.items[state.index];if(q[2]==="mc"&&/^[1-8]$/.test(e.key))answer(Number(e.key)-1);if(q[2]==="ox"&&e.key.toLowerCase()==="o")answer(0);if(q[2]==="ox"&&e.key.toLowerCase()==="x")answer(1)});
+document.addEventListener("change",e=>{if(e.target.name==="mode")renderCounts()});
+if(data?.sets?.[0]?.questions?.length)renderCounts();else $("notice").textContent="문제 데이터를 불러오지 못했습니다";
+})();
