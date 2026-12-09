@@ -1,9 +1,9 @@
 :root{
   color-scheme:dark;
-  --bg:#0b1120;--surface:#151f32;--text:#edf2ff;--muted:#aab6ca;
-  --line:#2b3850;--primary:#7895ff;--primary-hover:#91a8ff;
+  --bg:#070b14;--surface:#101827;--text:#f1f5ff;--muted:#9aa9c0;
+  --line:#26334a;--primary:#7895ff;--primary-hover:#91a8ff;
   --good:#72d6a4;--good-bg:#183529;--bad:#ff9292;--bad-bg:#3b2228;
-  --shadow:0 12px 32px rgba(0,0,0,.22);--radius:18px;
+  --shadow:0 14px 36px rgba(0,0,0,.38);--radius:18px;
   font-family:Inter,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif
 }
 *{box-sizing:border-box}
